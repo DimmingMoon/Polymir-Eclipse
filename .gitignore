@@ -1,0 +1,16 @@
+/build/
+/dist/
+/Polymir.lnk
+/android/.gradle/
+/android/build/
+/android/local.properties
+/android/.idea/
+
+*.lnk
+*.jks
+*.keystore
+*.pfx
+*.pem
+.env*
+*.log
+/android/.kotlin/

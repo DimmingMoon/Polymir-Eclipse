@@ -1,0 +1,82 @@
+.siteIcon{display:block;width:19px;height:19px;object-fit:contain;flex:none;border-radius:4px}
+.marble .siteIcon{filter:invert(1)}
+.asleep svg{width:12px;opacity:.65}
+body:not(.open) .asleep{display:none}
+.library{width:min(94vw,880px);height:min(84vh,604px);display:grid;grid-template-columns:224px minmax(0,1fr);padding:0;overflow:hidden;background:#101011;border:1px solid #363638;box-shadow:0 40px 140px #000b}
+.shelfNav{background:linear-gradient(150deg,#202021,#141415 60%);padding:24px 12px;border-right:1px solid #ffffff0f;overflow:auto}
+.shelfNav strong{display:flex;align-items:center;font-size:17px;font-weight:600;gap:12px;margin:6px 12px 30px}
+.shelfNav strong svg{width:22px;height:22px}
+.shelfNav button{color:#bcbcbf;display:flex;width:100%;margin-bottom:4px;padding:0 13px;gap:12px}
+.shelfNav span{text-align:left;flex:1}
+.shelfNav button[aria-current=true]{background:#f1f1f1;color:#121212;font-weight:550}
+.shelfNav button[aria-current=true] small{color:#555}
+.shelfNav small,time{font-variant-numeric:tabular-nums;font-size:12px;color:#929296}
+.shelfMain{display:flex;flex-direction:column;min-width:0;min-height:0;padding:24px 26px}
+.shelfHead,.shelfTools,.shelfLine,.shelfTools label{display:flex;gap:8px;align-items:center}
+.shelfHead h2{margin:0;font-size:23px;letter-spacing:-.6px;font-weight:600}
+.shelfHead button{border-radius:50%;width:36px;height:36px;justify-content:center;background:#202021}
+.shelfTools{margin:22px 0 8px}
+.shelfTools label{flex:1;min-width:84px;border:1px solid #333;background:#1a1a1b;padding:0 12px;border-radius:12px;color:#999}
+.shelfTools label:focus-within{border-color:#888}
+.shelfTools input#filter{margin:0;background:none;border:0;outline:0;min-width:0;height:40px;padding:0}
+.shelfTools button,.importBox button,.review>button,#shelfBody>button{background:#242425;justify-content:center;height:42px}
+.shelfTools button{border:1px solid #333}
+#shelfBody{min-height:0;overflow:auto;scrollbar-width:thin;padding:6px 3px 12px;flex:1}
+#shelfBody h3{margin:15px 0 8px 8px;color:#aaa;font-size:12px;font-weight:500;letter-spacing:.4px}
+.shelfLine,.library .entry{border-bottom:1px solid #ffffff0e;padding:5px 0;gap:6px}
+.shelfLine>button:not(.openItem){color:#999;justify-content:center;width:34px;height:34px;padding:0}
+.shelfLine>button:hover{color:white}
+.shelfLine .openItem{min-width:0;flex:1;height:52px;gap:14px;text-align:left}
+.shelfLine .openItem small,.review small{margin:4px 0 0}
+.shelfLine time{margin:0 6px}
+.library .entry{min-height:62px;padding:12px 8px;gap:12px}
+.library .entry span{min-width:0}
+.library .entry button{padding:0;justify-content:center}
+.library .entry progress{display:block;margin-top:8px}
+.capsule{border:1px solid #323234;border-radius:15px;padding:8px 14px;margin:9px 0;background:#19191a}
+.capsule .capName{font-weight:550;height:34px;padding:6px;min-width:0;background:none;border:1px solid transparent;margin:0}
+.capsule .capName:hover,.capsule .capName:focus{border-color:#555}
+.capsule summary{cursor:pointer;color:#bbb;padding:12px 0 6px;font-size:13px}
+.capsule details button{width:100%;min-width:0}
+.quiet,.vaultGate,.importBox{display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center}
+.quiet,.vaultGate{padding:clamp(20px,7vh,65px) 8px 12px;gap:15px}
+.quiet>svg,.vaultGate>svg{width:60px;height:60px;padding:16px;border:1px solid #393939;border-radius:18px;background:linear-gradient(#292929,#171717)}
+.quiet strong,.vaultGate strong{font-size:18px;font-weight:550}
+.library p{margin:0 auto 12px;max-width:380px;color:#a6a6a8;padding:0;line-height:1.55;font-size:13px}
+.importBox button,.review>button,#shelfBody>button{padding:0 20px}
+.library :is(.importBox button,.review>button,#unlock,#addPassword){background:#eee;color:#101010;font-weight:550}
+.library :is(.importBox button,.review>button,#unlock,#addPassword):hover{background:white}
+.review{padding-top:18px}
+.review p{margin:10px 0;text-align:left}
+.review label{display:flex;align-items:center;gap:14px;cursor:pointer;padding:9px;border-bottom:1px solid #ffffff12}
+.review input[type=checkbox]{width:17px;height:17px;flex:none;accent-color:white}
+.review>button{margin-top:14px;position:sticky;bottom:0}
+#shelfBody>button{margin:8px 8px 0 0}
+#shelfBody :is(#master,#confirmMaster,#unlock){display:flex;width:min(100%,360px);margin:10px auto}
+#shelfBody .vaultItem input,#vaultFilter{min-width:0}
+#shelfBody .vaultItem div{gap:4px}
+#shelfBody .vaultItem button{padding:0 6px}
+@media(max-width:720px){
+ .library{display:flex;flex-direction:column;height:92dvh;max-height:92dvh;width:96vw}
+ .shelfNav{padding:10px;overflow:visible;border:0;order:0}
+ .shelfNav strong{display:none}
+ .shelfNav>section{display:flex;gap:4px;overflow:auto;scrollbar-width:none}
+ .shelfNav button{flex:none;width:auto;height:38px;gap:7px;margin:0;padding:0 10px;font-size:13px}
+ .shelfNav button small{display:none}
+ .shelfMain{padding:12px;flex:1}
+ .shelfHead h2{font-size:20px}
+ .shelfTools{margin:12px 0 3px;gap:5px}
+ .shelfTools button{min-width:40px;padding:0 9px}
+ .shelfTools button span{display:none}
+ .shelfLine{gap:1px}
+ .shelfLine .openItem{gap:10px;padding:0 4px}
+ .capsule{padding:6px}
+ .quiet,.vaultGate{padding-top:22px}
+}
+
+@media(max-width:720px) and (min-height:510px){
+ .shelfNav>section{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+ .shelfNav button{flex-direction:column;justify-content:center;gap:4px;padding:4px 1px;height:53px;font-size:clamp(10px,2.85vw,13px)}
+ .shelfNav button span{flex:none;white-space:normal;text-align:center;line-height:1.12}
+ .shelfNav button svg{height:16px}
+}
