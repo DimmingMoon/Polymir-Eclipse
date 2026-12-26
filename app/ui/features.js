@@ -11,9 +11,10 @@ function popup(title,html,name='more'){
 }
 function applyLook(){
   for(const [key,val] of Object.entries({theme:'Затмение',corners:14,density:'Обычный',glass:'Средняя',history:true,haptic:true}))store[key]??=val
+  applyZen()
   body.classList.toggle('marble',store.theme==='Мрамор')
   body.classList.toggle('amoled',store.theme==='AMOLED')
-  $('#theme').textContent=store.wall?'МОИ ОБОИ':store.theme.toUpperCase()
+  if(!body.dataset.scene)$('#theme').textContent=store.wall?'МОИ ОБОИ':store.theme.toUpperCase()
   body.style.setProperty('--curve',store.corners+'px')
   body.style.setProperty('--scale',({'Компактный':38,'Обычный':44,'Крупный':51})[store.density]+'px')
   body.style.setProperty('--glass',({'Нет':'100%','Средняя':'92%','Высокая':'78%'})[store.glass])
@@ -26,7 +27,7 @@ function recordVisit(t){
   if(!store.history)return
   visits=[{url:t.url,title:t.title||t.url,when:Date.now()},...visits.filter(x=>x.url!==t.url)].slice(0,600)
   while(visits.length){
-    try{localStorage.visits=JSON.stringify(visits);break}catch{visits.pop()}
+    try{appStorage.visits=JSON.stringify(visits);break}catch{visits.pop()}
   }
 }
 function drawFiles(){
@@ -38,7 +39,7 @@ function drawFiles(){
     const live=['progressing','paused'].includes(f.state)
     const status=({completed:'Готово',interrupted:'Прервано',cancelled:'Отменено',paused:'Пауза',progressing:'Загружается'})[f.state]
     return '<div class="entry">'+icon('file-down')+'<span>'+esc(f.name)+'<small>'+status+' · '+((f.bytes||0)/1048576).toFixed(2)+' МБ'+(live&&f.size>0?' из '+(f.size/1048576).toFixed(2)+' МБ · '+Math.floor(100*f.bytes/f.size)+'%':'')+'</small>'+(live?'<progress max="'+Math.max(f.size,1)+'" value="'+f.bytes+'"></progress>':'')+'</span>'+
-      (live?((mobile?'':btn('pause:'+i,f.state==='paused'?'play':'pause','Пауза или продолжение'))+btn('cancel:'+i,'x','Отменить')):(f.path&&f.state==='completed'?btn('reveal:'+i,'folder-open','Показать в папке'):''))+'</div>'
+      (live?((mobile?'':btn('pause:'+i,f.state==='paused'?'play':'pause','Пауза или продолжение'))+btn('cancel:'+i,'x','Отменить')):(f.path&&f.state==='completed'?(window.ignis?btn('openFile:'+i,'arrow-up-right','Открыть файл'):'')+btn('reveal:'+i,'folder-open','Показать в папке'):''))+'</div>'
   }).join('')||quiet('download',q?'Совпадений нет':'Загрузок пока нет',q?'Попробуйте другое название.':'Ход загрузки и готовые файлы появятся здесь.')
 }
 function island(){
@@ -80,16 +81,49 @@ function split(t,peek=false){
   layout()
 }
 function showTabs(){
-  popup('Вкладки','<section class="cards">'+localTabs().map(t=>'<section><button data-a="select:'+t.id+'">'+(t.preview&&!t.secret?'<img src="'+t.preview+'" alt="">':t.secret?icon('hat-glasses'):t.url?siteIcon(t.url):icon('house'))+'<span>'+esc(t.secret?'Приватная':t.title||'Стартовая')+'</span></button>'+btn('close:'+t.id,'x','Закрыть')+'</section>').join('')+'</section>'+tool('new','plus','Новая вкладка'),'cards')
+  if(current.url&&!current.secret&&store.preview)send('preview')
+  popup('Вкладки','<section class="tabTools"><label>'+icon('search')+
+    '<input type="search" id="tabFilter" placeholder="Поиск по названию или адресу" aria-label="Поиск по вкладкам"></label>'+
+    tool('new','plus','Новая вкладка')+'</section><section id="tabGrid"></section>','cards')
+  $('article').classList.add('tabOverview')
+  const count=localTabs().length
+  $('article').classList.toggle('compact',count<=2||count===4)
+  $('#tabFilter').oninput=()=>drawOverview()
+  $('#tabFilter').onkeydown=e=>{
+    if(e.key==='Enter'&&!e.isComposing)$('#tabGrid .pickTab')?.click()
+  }
+  drawOverview()
+  if(!mobile)$('#tabFilter').focus()
+}
+function drawOverview(){
+  const q=$('#tabFilter').value.trim().toLowerCase()
+  const list=localTabs()
+  $('.tabOverview h2').innerHTML='Вкладки <small>'+esc(spaces[space][1])+' · '+list.length+'</small>'
+  $('#tabGrid').innerHTML=list.map(t=>{
+    const title=t.secret?'Приватная вкладка':t.title||(t.url?new URL(t.url).hostname:'Новая вкладка')
+    const host=t.secret?'Приватный режим':t.url?new URL(t.url).host:store.theme
+    if(![title,host,t.secret?'':t.url].join(' ').toLowerCase().includes(q))return ''
+    const badge=t.secret?icon('hat-glasses'):t.url?siteIcon(t.url,'globe',t):icon('house')
+    const shot=!t.secret&&store.preview&&t.preview
+    const visual=shot?'<img class="snapshot" alt="" src="'+esc(shot)+'">':'<i>'+badge+'</i>'
+    return '<section class="tabTile" data-current="'+(t===current)+'">'+
+      '<button class="pickTab" aria-current="'+(t===current)+'" data-a="select:'+t.id+'" title="'+esc(title)+'">'+
+      '<span class="tabImage'+(!t.secret&&!t.url?' startImage':'')+'">'+visual+'</span>'+
+      '<span class="tabInfo"><strong>'+esc(title)+'</strong><small>'+esc(host)+'</small></span></button>'+
+      (t===current?'<span class="currentFlag">Активна</span>':'')+
+      btn('close:'+t.id,'x','Закрыть вкладку «'+title+'»')+'</section>'
+  }).join('')||'<p>В этом пространстве нет подходящих вкладок.</p>'
 }
 function optionsMenu(){
   const items=[['overview','grid-2x2','Вкладки'],['find','search','Найти на странице'],['translate','languages','Перевести на русский'],['reopen','corner-up-left','Вернуть вкладку'],
     ...(!mobile?[['split','columns-2','Два сайта рядом'],['cinema','clapperboard','Кинотеатр'],['player','music','Проигрыватель'],['nap','moon','Усыпить фоновые']]:[]),...shelves]
+  if(window.ignis)return toolMenu(items)
   popup('Инструменты','<section class="actiongrid">'+items.map(x=>tool(...x)).join('')+'</section>')
 }
 function suspend(auto){
   let count=0
   for(const t of tabs){
+    if(window.ignis&&activeDownload(t.id))continue
     if(t.id===sharingId||t.id===sharedSourceId||t===side||t===current||t.sleep||!t.url||t.secret||t.audio||t.playing||t.loading||auto&&Date.now()-t.used<1200000)continue
     send('drop',{id:t.id});t.sleep=true;t.preview=null;count++
   }
@@ -142,8 +176,8 @@ function featureUpdate(d){
     const f=d.transfer,index=files.findIndex(x=>x.key===f.key)
     if(index<0)files.unshift(f);else files[index]=f
     files=files.slice(0,100)
-    if(!mobile&&f.state!=='progressing')try{localStorage.files=JSON.stringify(files)}catch{toast('Журнал загрузок не сохранён')}
-    drawFiles();island();return true
+    if(!mobile&&f.state!=='progressing')try{appStorage.files=JSON.stringify(files)}catch{toast('Журнал загрузок не сохранён')}
+    drawFiles();island();if(window.ignis)transferChanged(f,index);return true
   }
   if('found' in d){if($('#found')&&current.id===d.id)$('#found').textContent=(d.found?d.index:0)+' / '+d.found;return true}
   const t=tabs.find(x=>x.id===d.id)
@@ -160,11 +194,11 @@ function featureAction(a,v,url){
   switch(a){
     case 'more':optionsMenu();break
     case 'overview':showTabs();break
-    case 'spaces':popup('Пространства',spaces.map(([n,s],j)=>tool('space:'+j,n,s+' · '+tabs.filter(t=>t.space===j).length)).join('')+'<p>Группы вкладок используют общие закладки и обычные сеансы сайтов.</p>');break
+    case 'spaces':if(window.ignis){spaceMenu();break}popup('Пространства',spaces.map(([n,s],j)=>tool('space:'+j,n,s+' · '+tabs.filter(t=>t.space===j).length)).join('')+'<p>Группы вкладок используют общие закладки и обычные сеансы сайтов.</p>');break
     case 'space':closePanel();space=i;{const t=localTabs().sort((x,y)=>y.used-x.used)[0];if(t)select(t);else add()}break
     case 'visit':closePanel();add(visits[i].url);break
     case 'erase':popup('Очистить историю?', '<p>Удалить историю и последний адрес на этом устройстве?</p>'+tool('eraseYes','trash-2','Удалить'));break
-    case 'eraseYes':visits=[];closed=[];localStorage.removeItem('visits');delete store.last;save();render();localStorage.removeItem('siteIcons');artworkCache.clear();library('history');break
+    case 'eraseYes':visits=[];closed=[];appStorage.removeItem('visits');delete store.last;save();render();appStorage.removeItem('siteIcons');artworkCache.clear();library('history');break
     case 'reopen':{closePanel();const t=closed.shift();if(t){space=t.space;add(t.url)}else toast('Нет закрытых вкладок');break}
     case 'downloadsDir':send(a);break
     case 'reveal':send(a,{path:files[i].path});break

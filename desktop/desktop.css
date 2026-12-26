@@ -1,0 +1,64 @@
+body{--edge:0;--accent:#ff7842;--strip:46px;background:#101114}
+body:not(.zen) main{top:var(--strip)}
+body:not(.mobile):not(.pin) nav{inset:0 0 auto;cursor:default;width:100%;height:var(--strip);display:flex;flex-flow:row nowrap;align-items:center;padding:5px 7px 3px 10px;gap:4px;border:0;border-radius:0;background:#101114;box-shadow:none;overflow:hidden}
+body.zen nav{display:none!important}
+body:not(.open) nav button:not(.row){display:flex}
+nav button,header button{height:33px;min-width:33px;border-radius:8px;color:#c5c6cc}
+nav #head svg.logo{height:24px;width:24px}
+#work{border-right:1px solid #ffffff20;padding-right:6px;margin-right:4px}
+#tabs{display:flex;align-items:center;min-height:0;min-width:0;overflow:auto hidden;gap:3px;padding:0;border:0;flex:0 1 auto}
+#tabs .tab{height:35px;min-width:116px;flex:1 1 210px;width:210px;padding-right:4px;margin:0;border-radius:9px;color:#c6c7cb}
+.tab.active:before{background:#2b2c31;box-shadow:inset 0 1px #ffffff18}
+.tab:hover{background:#ffffff0b}
+.tab.active button{color:white}
+.tab .row{background:none!important;height:100%}
+.tab .row span{opacity:1;padding:0;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tab .row i{min-width:35px}
+.tab .row i svg,.tab .row i img{width:16px;height:16px}
+#tabs .tab button:not(.row){height:25px;min-width:25px}
+.tab button:not(.row):hover{background:#ffffff1a}
+#tabs .tab button:not(.row) svg{width:13px}
+.tab.loading:after{content:'';position:absolute;bottom:0;left:12%;width:35%;height:2px;background:var(--accent);animation:loadTab 1s infinite alternate}
+@keyframes loadTab{to{left:54%}}
+#peek{display:none}
+#tools,#window{display:flex;align-items:center;gap:2px;padding:0;border:0}
+#window{margin-left:auto;padding-left:44px}
+#window button{min-width:41px}
+header{height:49px;flex:none;padding:0 10px 4px;gap:9px;background:#191a1e;border-bottom:1px solid #ffffff10}
+#url{background:#0e0f12;border:1px solid #ffffff16;height:34px}
+#url:focus,#query:focus-within{outline:0;border-color:var(--accent);box-shadow:0 0 0 2px #ff703320}
+#query button{background:linear-gradient(135deg,#ff9843,#ff4934);color:#110b08}
+#brand svg.logo{height:clamp(46px,8vh,80px);stroke:none}
+#orbit:after{background:#ff803d;box-shadow:0 0 15px #ff7024}
+#overlay:has(.fly){display:block;background:transparent;backdrop-filter:none}
+article.fly{position:absolute;top:calc(var(--strip) + 46px);right:10px;width:344px;max-height:calc(100vh - var(--strip) - 56px);background:#1b1c20;border:1px solid #ffffff21;box-shadow:0 15px 44px #0007;border-radius:16px;padding:9px;overflow:auto;scrollbar-width:thin;scrollbar-color:#555 transparent}
+.zen article.fly{top:8px;max-height:calc(100vh - 16px)}
+.flyHead{padding:1px 3px 5px}
+.flyHead h2{font-size:16px;font-weight:600}
+.fly button{width:100%;height:33px;min-width:0;gap:11px;font-size:13px;padding:0 11px;border-radius:8px}
+.fly button:hover:not(:disabled){background:#ffffff10}
+.fly button:hover svg{color:var(--accent)}
+.fly svg{color:#d1d1d6;width:17px}
+.fly kbd{margin-left:auto;border:0;color:#9798a1;font-size:11px}
+.flyHead button,.fileRow>button,.fly footer>button:last-child{width:32px;padding:0;justify-content:center;flex:none}
+.fly h3{margin:5px 11px;color:#a6a7af;font-size:11px;font-weight:600;letter-spacing:.5px}
+.commands>section,.fly footer{border-top:1px solid #ffffff12;padding:5px 0}
+article.recentFiles{width:389px}
+.fileRow{padding:10px 7px;gap:5px}
+.fileRow>svg{margin:0 8px 0 3px;color:var(--accent);width:20px;height:20px}
+.fileRow section{flex:1;min-width:0}
+.fileRow section button{display:block;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;text-align:left;padding:0;height:22px}
+.fileRow button:disabled{cursor:default;background:none}
+.fileRow small{display:block;color:#a7a9b0;font-size:11px}
+.fileRow progress{display:block;width:100%;height:5px;accent-color:var(--accent);margin:7px 0}
+.fly footer{display:flex;padding-bottom:0}
+@media(max-height:780px){.commands button{height:29px}.commands h3{margin-block:2px}.commands>section{padding:3px 0}}
+@media(max-width:940px){#window{padding-left:12px}#window button{min-width:32px}header{gap:4px}header button{min-width:29px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.extensionTools{border:0;min-width:0;padding:0;margin:16px 0}
+.extensionTools:disabled{opacity:.68}
+.extensionTools .opt>section{flex:1}
+.extensionTools .opt>button:not(.command,.toggle){padding:0;justify-content:center;color:var(--secondary)}
+.extensionTools .opt strong{overflow-wrap:anywhere}
+@media(max-width:600px){.extensionTools .opt{flex-wrap:wrap}.extensionTools .opt>section{min-width:45%}}

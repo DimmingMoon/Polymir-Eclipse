@@ -3,10 +3,20 @@ using System.IO;
 using System.Windows.Forms;
 using Microsoft.Win32;
 class Uninstall{
+#if ZEN
+    const string Version="2.0.2",Id="PolymirEclipse200";
+#else
+    const string Version="1.0.6",Id="PolymirEclipse106";
+#endif
     [STAThread] static void Main(){
-        var root=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Programs","Polymir Eclipse","1.0.6");
+#if ZEN
+        var root=Registry.GetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Uninstall\"+Id,"InstallLocation",null) as string;
+        if(String.IsNullOrEmpty(root))return;
+#else
+        var root=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Programs","Polymir Eclipse",Version);
+#endif
         if(!String.Equals(root,Path.GetDirectoryName(Application.ExecutablePath),StringComparison.OrdinalIgnoreCase))return;
-        if(MessageBox.Show("Удалить Polymir Eclipse 1.0.6? Данные профиля останутся.","Polymir",MessageBoxButtons.YesNo)!=DialogResult.Yes)return;
+        if(MessageBox.Show("Удалить Polymir Eclipse "+Version+"? Данные профиля останутся.","Polymir",MessageBoxButtons.YesNo)!=DialogResult.Yes)return;
         try{
             var manifest=System.Reflection.Assembly.GetExecutingAssembly().GetManifestResourceStream("Files");
             using(var reader=new StreamReader(manifest)){
@@ -24,7 +34,7 @@ class Uninstall{
                     if(String.Equals(shell.CreateShortcut(link).TargetPath,Path.Combine(root,"Polymir.exe"),StringComparison.OrdinalIgnoreCase))File.Delete(link);
                 }
             }
-            Registry.CurrentUser.DeleteSubKeyTree(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\PolymirEclipse106",false);
+            Registry.CurrentUser.DeleteSubKeyTree(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\"+Id,false);
             MessageBox.Show("Браузер удалён. Пустые каталоги и программа удаления могут остаться в папке установки.");
         }catch(Exception e){MessageBox.Show("Закройте браузер и повторите удаление. "+e.Message);}
     }

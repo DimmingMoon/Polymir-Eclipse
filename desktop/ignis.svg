@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="logo" viewBox="0 0 128 128" fill="none">
+ <defs>
+  <linearGradient id="sun" x1="25%" x2="95%" y1="100%" y2="10%"><stop stop-color="#ff5200"/><stop offset="1" stop-color="#ff960b"/></linearGradient>
+  <linearGradient id="flare" x1="0%" x2="85%" y1="100%" y2="0%"><stop stop-color="#ff3619"/><stop offset=".7" stop-color="#ff6054"/><stop offset="1" stop-color="#fe3e39"/></linearGradient>
+ </defs>
+ <path fill="url(#sun)" d="M17 37 34 4H86L111 29V59L85 85H42L87 53 53 37Z"/>
+ <path fill="url(#flare)" d="M17 65 53 37V77L42 85V107L17 124Z"/>
+</svg>

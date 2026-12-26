@@ -44,8 +44,8 @@
 #quickGrid .quickMoving :is(svg,img){background:#262626;border-color:white;transform:none}
 .still #quickGrid button,.still .quickLine{transition:none}
 
-:is(#quickGrid,.quickLine) .youtube rect{fill:#ff0033;stroke:none}
-:is(#quickGrid,.quickLine) .youtube path{fill:white}
+:is(#quickGrid,.quickLine,#matches,#addressHints) .youtube rect{fill:#ff0033;stroke:none}
+:is(#quickGrid,.quickLine,#matches,#addressHints) .youtube path{fill:white}
 #links:has([data-quick="4"]){gap:6px;max-height:calc(45% - 133px)}
 #quickGrid:has([data-quick="4"]){row-gap:5px}
 @media(max-height:890px){

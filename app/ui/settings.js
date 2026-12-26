@@ -8,6 +8,7 @@ const engines={
 const groups={
   general:['sliders-horizontal','Основные'],
   look:['palette','Оформление'],
+  ...(window.ignis?{extensions:['puzzle','Расширения']}:{}),
   protection:['shield-check','Защита'],
   sync:['monitor-smartphone','Синхронизация'],
   about:['circle-alert','О браузере']
@@ -26,7 +27,7 @@ function updateShield(){
   b.title=on?'Защита включена':'Защита выключена'
 }
 function preferences(){
-  send('prefs',{prefs:{block:store.block,except:store.except,zoom:store.zoom}})
+  send('prefs',{prefs:{passwordPrompts:store.passwordPrompts,block:store.block,except:store.except,zoom:store.zoom}})
   $('#clock').hidden=$('#date').hidden=!store.time
   $('#links').hidden=!store.quick
   $('#orbit').style.visibility=store.motion?'visible':'hidden'
@@ -35,7 +36,9 @@ function preferences(){
   applyLook()
 }
 function initSettings(){
-  const defaults={restoreTabs:true,engine:'Google',zoom:100,time:true,quick:true,motion:true,recent:true,preview:true,block:true,except:[],removed:[],pin:false,dim:false}
+  if(!store.theme || store.theme==='Затмение'&&!store.zenVersion)store.theme='Zen Dark'
+  store.zenVersion=1
+  const defaults={passwordPrompts:true,live:true,restoreTabs:true,engine:'Google',zoom:100,time:true,quick:true,motion:true,recent:true,preview:true,block:true,except:[],removed:[],pin:false,dim:false}
   for(const [k,v] of Object.entries(defaults))store[k]??=v
   for(const m of store.marks)m.id??=uid()
   save();preferences();send('syncInit')
@@ -136,9 +139,10 @@ function content(){
       group('Стартовая страница',toggle('time','Часы и дата')+toggle('quick','Быстрые ссылки')+settingRow('Сайты на старте','',commandButton('quickManage','Настроить','settings-2'))+toggle('recent','Продолжить просмотр','При отключении последний адрес удаляется'))+
       group('Инструменты',settingRow('Все функции','История, файлы и пароли',commandButton('more','Открыть','library'))+
       toggle('history','Сохранять историю')+(mobile?toggle('haptic','Тактильный отклик'):toggle('autoCinema','Кинотеатр при воспроизведении видео')+toggle('sleep','Усыплять неактивные вкладки','Через 20 минут. При пробуждении страница загружается заново. Несохранённые данные могут потеряться.')))
-    case 'look':return '<section class="themeCard '+(store.dim?'low':'')+'"><b>Затмение</b><small>Polymir Eclipse</small></section>'+
-      group('Тема',choose('theme','Палитра',['Затмение','Мрамор','AMOLED'])+choose('corners','Скругление',[6,14,24])+choose('density','Размер элементов',['Компактный','Обычный','Крупный'])+choose('glass','Прозрачность панелей',['Нет','Средняя','Высокая'])+settingRow('Фон','Фото с устройства',commandButton('wall',store.wall?'Сбросить':'Выбрать','image'))+toggle('dim','Приглушить свет')+toggle('motion','Анимации','Орбита, появление страницы и переходы'))+
-      (mobile?'':group('Панель вкладок',toggle('pin','Закрепить панель')+toggle('preview','Миниатюры страниц')))
+    case 'look':return themeChoices()+
+      group('Тема',choose('theme','Палитра',[...zenThemes,...classicThemes])+choose('corners','Скругление',[6,14,24])+choose('density','Размер элементов',['Компактный','Обычный','Крупный'])+choose('glass','Прозрачность панелей',['Нет','Средняя','Высокая'])+settingRow('Фон','Фото с устройства',commandButton('wall',store.wall?'Сбросить':'Выбрать','image'))+toggle('dim','Приглушить свет')+toggle('live','Живые обои','Туман, блики на воде и лепестки в темах Zen')+toggle('motion','Анимации','Переходы и движение на главной')+(window.ignis?toggle('onlineHints','Подсказки Google','Отправлять текст поиска в Google при вводе вне приватных вкладок'):''))+
+      (mobile?'':group('Панель вкладок',(window.ignis?'':toggle('pin','Закрепить панель'))+toggle('preview','Миниатюры страниц')))
+    case 'extensions':return extensionsPanel()
     case 'protection':{
       const host=hostname()
       return '<section class="syncBanner">'+icon('shield-check')+'<section><strong><span id="count">'+blocked.toLocaleString('ru')+'</span> заблокировано</strong><small>Запросы с запуска · '+rules.toLocaleString('ru')+' доменов в фильтре</small></section></section>'+
@@ -146,13 +150,15 @@ function content(){
           (host&&!current.secret?settingRow(host,'Исключение для этого сайта',commandButton('except',store.except.includes(host)?'Убрать':'Разрешить','shield-off')):'')+
           store.except.filter(x=>x!==host||current.secret).map(x=>settingRow(x,'Исключение',btn('allowRemove:'+store.except.indexOf(x),'x','Убрать исключение'))).join(''))+
         group('Приватный режим',settingRow('Отдельная вкладка',canPrivate?'Без общей сессии, миниатюр и синхронизации. При закрытии запускается очистка данных.':'Обновите Android System WebView.',commandButton('private','Открыть','hat-glasses')))+
-        group('Дополнительно',settingRow('Хранилище паролей','Только на этом устройстве',commandButton('vault','Открыть','key-round'))+
+        group('Пароли',(mobile||window.ignis?toggle('passwordPrompts','Предлагать сохранение паролей',mobile?'Для обычных вкладок используется служба автозаполнения Android. Выберите её в настройках телефона.':'WebView2 предложит сохранить или обновить логин и пароль. Отключение не удалит сохранённые данные и не выключит их подстановку.'):'')+
+        settingRow('Сейф Polymir','Отдельное хранилище для записей, добавленных вручную.',commandButton('vault','Открыть','key-round')))+
+        group('Дополнительно',
         (mobile?settingRow('Блокировка приватных вкладок','Биометрия или код устройства после сворачивания',commandButton('guard',guard?'Выключить':'Включить','fingerprint')):'')+
         toggle('autoFilter','Автообновление фильтра','Раз в сутки с GitHub')+settingRow('Список HaGeZi',store.filterAt?new Date(store.filterAt).toLocaleString('ru'):'Встроенная версия',commandButton('filterUpdate','Обновить','refresh-cw')))+
         '<p>Сайты и провайдер видят сетевые запросы. Фильтр не удаляет рекламу, встроенную в содержимое страницы или видео.</p>'
     }
     case 'sync':return syncPage()
-    case 'about':return '<section class="syncBanner">'+icon('logo')+'<section><strong>Polymir Eclipse</strong><small>1.0.6 · '+(mobile?'Android WebView':'Windows x64 · Electron 45.8.2')+'</small></section></section>'+
+    case 'about':return '<section class="syncBanner">'+icon('logo')+'<section><strong>Polymir Eclipse</strong><small>'+(window.ignis?'2.0.2 · Windows x64 · Rust + WebView2':mobile?'2.0.2 · Android WebView':'1.0.6 · Windows x64 · Electron 45.8.2')+'</small></section></section>'+
       group('Библиотека',settingRow('Закладки',String(store.marks.length),commandButton('marks','Открыть','bookmark'))+settingRow('Капсулы',String(store.caps.length),commandButton('caps','Открыть','archive')))+
       updatesPanel()+'<p>Иконки Lucide. Список доменов HaGeZi Multi LIGHT, GPL v3.</p>'
   }
@@ -162,14 +168,24 @@ function settings(page){
   menu='settings';section=page;locked=false;drawer(false)
   const a=$('article')
   a.className='preferences'
-  const short={general:'Общие',look:'Вид',protection:'Защита',sync:'Связь',about:'Инфо'}
-  a.innerHTML='<aside><h2>'+icon('logo')+'Настройки</h2>'+Object.entries(groups).map(([k,[n,t]])=>'<button class="'+(k===section?'chosen':'')+'" data-a="section:'+k+'">'+icon(n)+(innerWidth<=780?short[k]:t)+'</button>').join('')+'<small>POLYMIR　 /　 1.0.6</small></aside>'+
+  const short={extensions:'Модули',general:'Общие',look:'Вид',protection:'Защита',sync:'Связь',about:'Инфо'}
+  a.innerHTML='<aside><h2>'+icon('logo')+'Настройки</h2>'+Object.entries(groups).map(([k,[n,t]])=>'<button class="'+(k===section?'chosen':'')+'" data-a="section:'+k+'">'+icon(n)+(innerWidth<=780?short[k]:t)+'</button>').join('')+'<small>POLYMIR　 /　 '+(window.ignis?'2.0.2':mobile?'2.0.2':'1.0.6')+'</small></aside>'+
     '<section class="optionsBody"><h2>'+groups[section][1]+'</h2>'+content()+'</section>'+btn('escape','x','Закрыть')
   $('#overlay').hidden=false
   $('.optionsBody').scrollTop=y
   $('aside .chosen').scrollIntoView({block:'nearest',inline:'nearest'})
 }
 function settingAction(a,v){
+  if(a==='section'&&v==='extensions'&&window.ignis)loadExtensions()
+  if(a==='scene'){
+    const select=$('[data-pref=theme]')
+    if(select&&zenThemes[+v]){
+      select.value=zenThemes[+v]
+      select.dispatchEvent(new Event('change',{bubbles:true}))
+      $('[data-a="scene:'+v+'"]')?.focus({preventScroll:true})
+    }
+    return true
+  }
   if(a==='settings'||a==='section'||a==='protection'){settings(a==='section'?v:a==='settings'?'general':'protection');return true}
   if(a==='pair'){
     if(mobile){
@@ -199,5 +215,6 @@ document.addEventListener('change',e=>{
   if(!key)return
   store[key]=key==='zoom'?Number(e.target.value):e.target.value
   save();preferences()
+  if(key==='theme')settings('look')
 })
 

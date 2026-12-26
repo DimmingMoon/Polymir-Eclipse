@@ -1,4 +1,5 @@
 'use strict'
+const appStorage=window.profileStorage||window.localStorage
 const $=s=>document.querySelector(s),body=document.body,mobile=!!window.Android
 const icon=n=>icons[n]||'<svg class="'+n+'" viewBox="0 0 25 24" stroke="currentColor" fill="none" stroke-linecap="round">'+paths[n]+'</svg>'
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -6,7 +7,7 @@ const btn=(a,n,label)=>'<button data-a="'+a+'" title="'+esc(label)+'" aria-label
 const row=(a,n,s,url,t)=>'<button class="row" data-a="'+a+'" aria-label="'+esc(s)+'"><i>'+(url?siteIcon(url,n,t):icon(n))+'</i><span>'+esc(s)+'</span></button>'
 function readLocal(key,fallback){
   try{
-    const value=JSON.parse(localStorage.getItem(key))
+    const value=JSON.parse(appStorage.getItem(key))
     if(value&&typeof value==='object'&&Array.isArray(value)===Array.isArray(fallback))return value
   }catch{}
   return fallback
@@ -19,7 +20,7 @@ if(!publicUrl(store.last))delete store.last
 if(typeof store.theme!=='string')delete store.theme
 if(!Number.isFinite(store.zoom)||store.zoom<25||store.zoom>500)store.zoom=100
 function save(){
-  try{localStorage.polymir=JSON.stringify(store)}
+  try{appStorage.polymir=JSON.stringify(store)}
   catch{toast('Не удалось сохранить изменения. Освободите место в профиле.');return false}
   queuePublish();rememberArtwork();return true
 }
@@ -56,12 +57,17 @@ function toast(s){
 }
 function layout(){
   const r=$('#surface').getBoundingClientRect()
-  const hidden=!current?.url||current.error||menu||(mobile&&body.classList.contains('open'))
+  const fly=window.ignis&&$('article').classList.contains('fly')&&!$('#overlay').hidden
+  const hidden=!current?.url||current.error||(menu&&!fly)||(mobile&&body.classList.contains('open'))
   const left=body.classList.contains('open')&&!mobile&&!body.classList.contains('zen')?Math.max(r.left,263):r.left
   const rect={x:Math.round(left),y:Math.round(r.top),width:Math.round(r.right-left),height:Math.round(r.height)}
-  send('layout',splitLayout(hidden||rect.width<12||rect.height<1?null:rect))
+  const bounds=splitLayout(hidden||rect.width<12||rect.height<1?null:rect)
+  if(window.ignis && !$('#addressHints').hidden)bounds.cut=$('#addressHints').getBoundingClientRect().toJSON()
+  if(fly)bounds.cut=$('article').getBoundingClientRect().toJSON()
+  send('layout',bounds)
 }
 function drawer(on){
+  if(window.ignis)return layout()
   if(on&&!mobile&&current?.url&&store.preview!==false)send('preview')
   body.classList.toggle('pin',!!store.pin&&!mobile)
   body.classList.toggle('open',on||!!store.pin&&!mobile)
@@ -71,6 +77,7 @@ function preview(t){
   $('#peek').innerHTML=t?.preview&&!t.secret&&store.preview!==false?'<img alt="" src="'+t.preview+'"><span>'+esc(t.title||t.url)+'</span>':''
 }
 function renderTabs(){
+  if(window.ignis)return topTabs()
   $('#head').innerHTML=row('drawer','logo','POLYMIR')+btn('pin',store.pin?'pin-off':'pin',store.pin?'Открепить':'Закрепить')
   const old=$('.tab.active')?.offsetTop
   $('#work').innerHTML=row('spaces',spaces[space][0],spaces[space][1])
@@ -85,12 +92,13 @@ function render(){
   rememberSession()
   renderTabs()
   body.classList.toggle('private',!!current.secret)
-  $('#left button').innerHTML=icon(current.secret?'hat-glasses':'panel-left')
+  if(!window.ignis)$('#left button').innerHTML=icon(current.secret?'hat-glasses':'panel-left')
   $('#brand').innerHTML=icon(current.secret?'hat-glasses':'logo')+(current.secret?'ПРИВАТНО':'POLYMIR')
   $('#search').placeholder=current.secret?'Приватный поиск':'Поиск или адрес'
   $('#url').placeholder=current.secret?'Приватная вкладка':'Поиск или адрес'
   updateShield()
   queuePublish()
+  hideHints()
   $('#url').value=current.url
   $('#home').hidden=!!current.url
   $('#error').hidden=!current.error
@@ -106,7 +114,7 @@ function select(t){
   if(!t)return
   if(current!==t){endSplit();endFind()}
   if(current)current.used=Date.now()
-  if(current?.url&&t!==current)send('preview')
+  if(current?.url&&t!==current&&store.preview!==false)send('preview')
   space=t.space;current=t;t.used=Date.now()
   if(t.sleep){t.sleep=false;go(t.url)}else render()
   $('.tab.active')?.scrollIntoView({block:'nearest'})
@@ -158,6 +166,12 @@ function panel(name){
 function act(key,url){
   const [a,v]=key.split(':'),i=Number(v),t=tabs.find(x=>x.id===i)||current
   if(a==='escape'&&quickDrag){finishQuickDrag(false);return}
+  if(menu==='cards'&&a==='close'){
+    if(t.id===i||!v)remove(t)
+    drawOverview()
+    return
+  }
+  if(window.ignis&&desktopAction(a,v))return
   if(quickAction(a,v)||libraryAction(a,v)||featureAction(a,v,url))return
   if(settingAction(a,v))return
   if(a==='drawer'){locked=!locked;drawer(locked);return}
@@ -212,6 +226,12 @@ function act(key,url){
 }
 window.update=d=>{
   if(!d||typeof d!=='object'||shareUpdate(d))return
+  if(window.ignis&&extensionUpdate(d))return
+  if(window.smoke&&'passwordCheck' in d){window.promptCheck=d.passwordCheck;return}
+  if('suggest' in d){receiveHints(d);return}
+  if(d.pageClick)hideHints()
+  if(window.ignis&&d.pageClick&&$('article.fly'))return closePanel()
+  if(window.ignis&&d.endSharing){if(sharingId===d.endSharing)shareUpdate({sharing:null});return}
   if(d.pageClick){dismissDrawer();return}
   if('fullscreen' in d){
     body.classList.toggle('zen',d.fullscreen||d.htmlFullscreen)
@@ -226,6 +246,8 @@ window.update=d=>{
   if(d.download)return toast(d.download)
   const t=tabs.find(x=>x.id===d.id)
   if(!t||!t.url||t.sleep)return
+  if(window.ignis&&d.preview){shrinkPreview(t,d.preview);return}
+  if(d.url&&d.url!==t.url)t.preview=null
   Object.assign(t,d)
   if(!t.secret&&(d.url||d.title))rememberSession()
   if(d.url&&!t.secret&&!t.loading&&!t.error&&t.logged!==d.url)recordVisit(t)
@@ -234,7 +256,8 @@ window.update=d=>{
     const r=t.resume;t.resume=null
     setTimeout(()=>send('resumePosition',{id:t.id,url:r.url,value:r.progress}),650)
   }
-  if(d.preview){if(t===current)preview(t);return}
+  if(window.ignis&&d.url&&!d.loading&&!t.secret)tabIcon(t)
+  if(d.preview){if(menu==='cards')drawOverview();if(t===current)preview(t);return}
   if(current===t){
     if(d.url&&document.activeElement!==$('#url'))$('#url').value=d.url
     if(d.url&&!t.secret&&!t.loading&&!t.error&&store.recent!==false&&store.last!==d.url){store.last=d.url;save()}
@@ -255,7 +278,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]')
   if(b&&mobile&&store.haptic)send('haptic')
   if(b)act(b.dataset.a)
-  else if(!mobile&&!store.pin&&!e.target.closest('.tab')&&e.target.closest('nav'))act('drawer')
+  else if(!window.ignis&&!mobile&&!store.pin&&!e.target.closest('.tab')&&e.target.closest('nav'))act('drawer')
   else if(e.target===$('#overlay')||(!e.target.closest('nav')&&locked&&!menu))closePanel()
 })
 for(const field of [$('#url'),$('#search')]){
@@ -269,5 +292,7 @@ $('#tabs').onpointerover=e=>{
   if(t)preview(t)
 }
 new ResizeObserver(()=>{layout();clearTimeout(artTimer);artTimer=setTimeout(paint,140)}).observe($('#surface'))
+initZen()
+if(window.ignis)initDesktop()
 if(!mobile)desktop.listen(window.update)
 initSettings();initFeatures();restoreArtwork();drawQuick();restoreSession();drawer(false)

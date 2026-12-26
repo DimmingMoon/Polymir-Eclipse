@@ -18,9 +18,9 @@ function rememberArtwork(){
     const icons=[...artworkCache].filter(([key])=>saved.has(key)).slice(-90)
     try{
       while(JSON.stringify(icons).length>230000)icons.shift()
-      if(icons.length)localStorage.siteIcons=JSON.stringify(icons)
-      else localStorage.removeItem('siteIcons')
-    }catch{localStorage.removeItem('siteIcons')}
+      if(icons.length)appStorage.siteIcons=JSON.stringify(icons)
+      else appStorage.removeItem('siteIcons')
+    }catch{appStorage.removeItem('siteIcons')}
   },450)
 }
 const shelves=[
@@ -123,7 +123,7 @@ function libraryAction(a,v){
       const [m]=visits.splice(i,1)
       if(!m)break
       if(store.last===m.url){delete store.last;save();$('#recent').innerHTML=''}
-      localStorage.visits=JSON.stringify(visits);rememberArtwork()
+      appStorage.visits=JSON.stringify(visits);rememberArtwork()
       $('.shelfNav [aria-current=true] small').textContent=visits.length
       drawShelf();break
     }

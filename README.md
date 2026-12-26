@@ -1,4 +1,27 @@
-<img src="app/logo.png" width="72" alt="Polymir">
+# Polymir Eclipse 2.0.2
+
+[English](README.en.md) · [Релиз и контрольные суммы](https://github.com/DimmingMoon/Polymir-Eclipse/releases/tag/v2.0.2)
+
+[Установщик Windows x64](https://github.com/DimmingMoon/Polymir-Eclipse/releases/download/v2.0.2/Polymir-2.0.2-Windows-x64-Setup.exe) · [Архив Windows x64](https://github.com/DimmingMoon/Polymir-Eclipse/releases/download/v2.0.2/Polymir-2.0.2-Windows-x64.zip) · [Android 8+](https://github.com/DimmingMoon/Polymir-Eclipse/releases/download/v2.0.2/Polymir-2.0.2-Android.apk)
+
+![Zen Dark](docs/zen/dark.png)
+
+В настройках оформления можно выбрать Zen Dark, Zen Light или Zen Sakura. Цвета меняются во всём интерфейсе. Доступны живые обои и подсказки при вводе.
+
+## Установка и обновление
+
+* **Windows x64.** Закройте браузер и запустите установщик. Можно выбрать папку. Нужен Microsoft Edge WebView2 Runtime. Установщик без подписи Authenticode. Профиль 2.x сохраняется при обновлении. Правила переноса данных с 1.0.6 описаны в [руководстве Windows](desktop/README.md).
+* **Android 8 и новее.** APK подписан тем же ключом, что и 2.0.0. У выпуска 1.0.6 другой сертификат, поэтому установить 2.0.2 поверх него нельзя. Перед удалением старого приложения сохраните закладки и нужные данные. При удалении Android стирает локальный профиль.
+* **Расширения.** В Windows откройте «Настройки» → «Расширения» и выберите ZIP или папку Chromium Manifest V3. Поддержка отдельных API ограничена. На Android расширения недоступны.
+
+## Сборка
+
+Для Windows используйте PowerShell 7 и команду ./desktop/installer.ps1. Для Android нужны JDK 21, SDK 35 и команда ./gradlew.bat assembleRelease из каталога android. Подпишите APK своим ключом. Общий интерфейс находится в app/ui. Для создания подписанного списка обновлений с исходным ключом выполните ./installer/channel.ps1 -Zen -PublishMetadata из корня проекта.
+
+## Документация предыдущей версии
+
+<details>
+<summary>Архив руководства 1.0.6 для Electron и Android</summary>
 
 # Polymir Eclipse 1.0.6
 
@@ -116,3 +139,5 @@
 * Для Android команда `./gradlew.bat assembleRelease` создаёт неподписанный APK. Для установки подпишите его собственным ключом. Такой APK устанавливается поверх версии с тем же сертификатом.
 * Для проверки Windows используйте дополнительные аргументы `--polymir-test --sidebar-test` и `--polymir-test --screen-test` в отдельных запусках.
 * В проекте также используется [QR Code Generator](https://github.com/kazuhikoarase/qrcode-generator) Казухико Арасэ под лицензией MIT.
+
+</details>

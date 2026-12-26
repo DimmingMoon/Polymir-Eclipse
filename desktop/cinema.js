@@ -1,0 +1,1 @@
+(()=>{const e=document.createElement('style');e.id='polymir-cinema';e.textContent='body:has(video) *:not(:has(video)):not(video):not(video *){opacity:.13!important}body:has(video){background:black!important}body:has(video) *:hover{opacity:1!important}';document.head.append(e)})()

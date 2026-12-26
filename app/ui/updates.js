@@ -26,7 +26,7 @@ async function acceptRelease(d){
     const file=await validateRelease(JSON.parse(d.manifest))
     if(d.channel!==store.channel)return
     store.checked=Date.now();save()
-    releaseCandidate=file.build>10?{...file,url:new URL(file.file,d.channel).href}:null
+    releaseCandidate=file.build>(window.ignis||mobile?22:10)?{...file,url:new URL(file.file,d.channel).href}:null
     if(releaseCandidate)toast('Доступна версия '+file.version)
     releaseStatus(releaseCandidate?'Новая версия '+file.version:'Обновлений нет')
   }catch{releaseStatus('Ошибка подписи или формата списка релизов.')}

@@ -25,7 +25,7 @@ public class MainActivity extends Activity {
     private Tools tools;
     private android.widget.Button curtain;
     private volatile boolean block=true;
-    private boolean multi,exchanging,privateShown;
+    private boolean multi,exchanging,privateShown,passwordPrompts=true;
     private int zoom=100,generation;
     private String pair="";
     void update(String json){
@@ -102,6 +102,7 @@ public class MainActivity extends Activity {
         curtain.setOnClickListener(v->tools.authenticate(true));
         root.addView(curtain,new FrameLayout.LayoutParams(-1,-1));
         shell=new WebView(this);
+        shell.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS);
         multi=WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE);
         if(multi)for(String name:ProfileStore.getInstance().getAllProfileNames()){
             if(name.startsWith("PolymirPrivate_")&&!profiles.containsValue(name))deleteProfile(name);
@@ -163,6 +164,10 @@ public class MainActivity extends Activity {
         if(error!=null)d.put("error",error);
         shell.evaluateJavascript("window.update("+new JSONObject(d)+")",null);
     }
+    private void configureAutofill(WebView page,boolean secret){
+        page.setImportantForAutofill(passwordPrompts&&!secret
+            ?View.IMPORTANT_FOR_AUTOFILL_YES:View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS);
+    }
     private WebView create(int id,boolean secret){
         WebView w=new WebView(this);
         if(secret){
@@ -185,8 +190,8 @@ public class MainActivity extends Activity {
         settings.setTextZoom(zoom);
         if(secret){
             settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
-            w.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS);
         }
+        configureAutofill(w,secret);
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
         settings.setJavaScriptEnabled(true);
@@ -290,7 +295,16 @@ public class MainActivity extends Activity {
                 Set<String> names=new HashSet<>();
                 for(int i=0;i<list.length();i++)names.add(list.getString(i));
                 except=names;
-                for(WebView page:pages.values())page.getSettings().setTextZoom(zoom);
+                boolean enabled=prefs.optBoolean("passwordPrompts",true);
+                if(passwordPrompts&&!enabled){
+                    android.view.autofill.AutofillManager manager=getSystemService(android.view.autofill.AutofillManager.class);
+                    if(manager!=null)manager.cancel();
+                }
+                passwordPrompts=enabled;
+                for(Map.Entry<Integer,WebView> entry:pages.entrySet()){
+                    entry.getValue().getSettings().setTextZoom(zoom);
+                    configureAutofill(entry.getValue(),profiles.containsKey(entry.getKey()));
+                }
                 update("{canPrivate:"+multi+",rules:"+ads.size()+"}");
                 break;
             case "syncInit":syncState("");break;

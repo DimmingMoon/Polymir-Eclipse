@@ -1,18 +1,18 @@
 <!doctype html>
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <title>Polymir</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="eclipse.css">
-<link rel="stylesheet" href="library.css"><link rel="stylesheet" href="quick.css"></head><body>
+<link rel="stylesheet" href="library.css"><link rel="stylesheet" href="quick.css"><link rel="stylesheet" href="zen.css"><link rel="stylesheet" href="panels.css"></head><body>
 <main>
  <header><div id="left"></div><input id="url" autocomplete="off" spellcheck="false" placeholder="Поиск или адрес" aria-label="Адрес сайта"><div id="island"></div><div id="right"></div><div id="window"></div></header>
  <section id="findbar" hidden></section><section id="splitbar" hidden></section>
  <section id="sharing" hidden></section>
  <section id="surface">
   <div id="home">
-   <canvas></canvas><div id="glow"></div><div id="water"></div><div id="orbit"></div><div id="brand"></div>
+   <div id="weather" aria-hidden="true"></div><canvas></canvas><div id="glow"></div><div id="water"></div><div id="orbit"></div><div id="brand"></div>
    <div id="clock"></div><div id="date"></div>
-   <div id="query"><span></span><input id="search" autocomplete="off" placeholder="Поиск или адрес" aria-label="Поиск"><button data-a="submit" aria-label="Найти"></button></div>
+   <section id="finder"><div id="query"><span></span><input id="search" autocomplete="off" placeholder="Поиск или адрес" aria-label="Поиск"><button data-a="submit" aria-label="Найти"></button></div><div id="matches" role="listbox" hidden></div></section>
    <div id="links"></div><div id="recent"></div><button id="theme" data-a="light">01　 ЗАТМЕНИЕ</button>
   </div>
   <div id="error" hidden></div>
@@ -21,5 +21,5 @@
 <nav><div id="head"></div><div id="work"></div><div id="tabs"></div><div id="peek"></div><div id="tools"></div></nav>
 <div id="overlay" hidden><article></article></div>
 <div id="toast" hidden></div>
-<script src="icons.js"></script><script src="qrcode.js"></script><script src="art.js"></script><script src="settings.js"></script><script src="features.js"></script><script src="vault.js"></script><script src="release-key.js"></script><script src="updates.js"></script><script src="share.js"></script><script src="library.js"></script><script src="session.js"></script><script src="quick-icons.js"></script><script src="quick-drag.js"></script><script src="quick.js"></script><script src="ui.js"></script>
+<script src="icons.js"></script><script src="qrcode.js"></script><script src="art.js"></script><script src="settings.js"></script><script src="features.js"></script><script src="vault.js"></script><script src="release-key.js"></script><script src="updates.js"></script><script src="share.js"></script><script src="library.js"></script><script src="session.js"></script><script src="quick-icons.js"></script><script src="quick-drag.js"></script><script src="quick.js"></script><script src="zen.js"></script><script src="ui.js"></script>
 </body></html>

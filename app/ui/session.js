@@ -6,7 +6,7 @@ function rememberSession(){
   if(!current)return
   try{
     if(!store.restoreTabs){
-      localStorage.removeItem(sessionKey)
+      appStorage.removeItem(sessionKey)
       previousSession=''
       return
     }
@@ -18,13 +18,13 @@ function rememberSession(){
       pages:normal.map(t=>({url:t.url,title:String(t.title||'').slice(0,160),space:t.space,used:t.used||0}))
     }):''
     if(value===previousSession)return
-    if(!value)localStorage.removeItem(sessionKey)
-    else localStorage.setItem(sessionKey,value)
+    if(!value)appStorage.removeItem(sessionKey)
+    else appStorage.setItem(sessionKey,value)
     previousSession=value
     sessionWarning=false
   }catch{
     // Do not reopen an obsolete set after tabs were closed.
-    try{localStorage.removeItem(sessionKey)}catch{}
+    try{appStorage.removeItem(sessionKey)}catch{}
     previousSession=''
     if(!sessionWarning)toast('Не удалось сохранить вкладки. Освободите место в профиле.')
     sessionWarning=true

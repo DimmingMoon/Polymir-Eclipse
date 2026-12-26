@@ -1,0 +1,93 @@
+<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Width="816" Height="484" TextElement.FontFamily="Segoe UI" TextElement.FontSize="14" TextElement.Foreground="#F5F7FB" TextOptions.TextFormattingMode="Display">
+ <Grid.Resources>
+  <Style TargetType="Button">
+   <Setter Property="Background" Value="Transparent"/>
+   <Setter Property="Foreground" Value="#D6DEEA"/>
+   <Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Template">
+    <Setter.Value><ControlTemplate TargetType="Button">
+     <Border Name="Plate" Background="{TemplateBinding Background}" CornerRadius="10">
+      <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+     </Border>
+     <ControlTemplate.Triggers>
+      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Plate" Property="Background" Value="#26374B"/></Trigger>
+      <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Plate" Property="BorderBrush" Value="#E8F0FF"/><Setter TargetName="Plate" Property="BorderThickness" Value="1"/></Trigger>
+      <Trigger Property="IsPressed" Value="True"><Setter TargetName="Plate" Property="Opacity" Value=".72"/></Trigger>
+     </ControlTemplate.Triggers>
+    </ControlTemplate></Setter.Value>
+   </Setter>
+  </Style>
+  <Style TargetType="CheckBox">
+   <Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Foreground" Value="#E0E6EF"/>
+   <Setter Property="Template">
+    <Setter.Value><ControlTemplate TargetType="CheckBox">
+     <StackPanel Orientation="Horizontal" Background="Transparent">
+      <Border Name="Mark" Width="19" Height="19" CornerRadius="5" BorderThickness="1" BorderBrush="#697A90">
+       <Path Name="Tick" Visibility="Hidden" HorizontalAlignment="Center" VerticalAlignment="Center" Stroke="#1B1010" StrokeThickness="2" StrokeLineJoin="Round" Data="M0,5 L4,9 11,1"/>
+      </Border>
+      <ContentPresenter VerticalAlignment="Center" Margin="10,0,0,0"/>
+     </StackPanel>
+     <ControlTemplate.Triggers>
+      <Trigger Property="IsChecked" Value="True"><Setter TargetName="Tick" Property="Visibility" Value="Visible"/><Setter TargetName="Mark" Property="Background" Value="#FF946F"/><Setter TargetName="Mark" Property="BorderBrush" Value="#FF946F"/></Trigger>
+      <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Mark" Property="BorderBrush" Value="White"/></Trigger>
+     </ControlTemplate.Triggers>
+    </ControlTemplate></Setter.Value>
+   </Setter>
+  </Style>
+ </Grid.Resources>
+ <Border CornerRadius="21" Background="#101925"/>
+ <Border Name="Landscape" Width="318" HorizontalAlignment="Left" CornerRadius="21,0,0,21"/>
+ <Border CornerRadius="21" BorderBrush="#354253" BorderThickness="1"/>
+ <StackPanel Orientation="Horizontal" Margin="26,25,0,0" VerticalAlignment="Top">
+  <Viewbox Height="35" Width="35"><Canvas Width="128" Height="128">
+   <Path Fill="#FF8309" Data="M17 37 34 4H86L111 29V59L85 85H42L87 53 53 37Z"/>
+   <Path Fill="#FF4939" Data="M17 65 53 37V77L42 85V107L17 124Z"/>
+  </Canvas></Viewbox>
+  <TextBlock Text="P O L Y M I R" Margin="11,0,0,0" VerticalAlignment="Center" FontWeight="Bold" FontSize="16"/>
+ </StackPanel>
+ <Grid Margin="362,58,44,32">
+  <Grid.RowDefinitions>
+   <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+  </Grid.RowDefinitions>
+  <TextBlock Foreground="#FFA486" FontSize="13" FontWeight="SemiBold" Name="VersionLine"/>
+  <TextBlock Grid.Row="1" Name="Headline" FontSize="30" FontWeight="SemiBold" Margin="0,10,0,7"/>
+  <TextBlock Grid.Row="2" Name="Intro" TextWrapping="Wrap" Foreground="#B4C1D1" FontSize="15" LineHeight="22"/>
+  <Grid Grid.Row="3" Margin="0,26,0,18">
+   <StackPanel Name="Options">
+    <TextBlock Text="Папка установки" FontWeight="SemiBold" Margin="0,0,0,9"/>
+    <Border CornerRadius="10" Background="#172332" BorderBrush="#304055" BorderThickness="1" Padding="12,6">
+     <DockPanel>
+      <Path Stroke="#B8C6D9" StrokeThickness="1.5" StrokeLineJoin="Round" Data="M1 3 H8 L11 6 H20 V18 H1 Z" VerticalAlignment="Center" Margin="0,0,12,0"/>
+      <Button DockPanel.Dock="Right" Name="Browse" Height="33" Width="92" Foreground="#FFA486" FontWeight="SemiBold" Content="Изменить" ToolTip="Выбрать папку установки"/>
+      <TextBlock Name="Location" TextWrapping="Wrap" MaxHeight="36" TextTrimming="CharacterEllipsis" Foreground="#D4DDE8" FontSize="13" VerticalAlignment="Center"/>
+     </DockPanel>
+    </Border>
+    <CheckBox Name="DesktopLink" Content="Создать ярлык на рабочем столе" IsChecked="True" Margin="0,15,0,0"/>
+   </StackPanel>
+   <StackPanel Name="Meter" Visibility="Collapsed">
+    <DockPanel Margin="0,14,0,15"><TextBlock Name="Percent" DockPanel.Dock="Right" Foreground="#FFA486"/><TextBlock Name="Stage"/></DockPanel>
+    <Border Height="7" CornerRadius="4" Background="#334254"><Border Name="Bar" Background="#FF9066" CornerRadius="4" HorizontalAlignment="Left"/></Border>
+   </StackPanel>
+   <TextBlock Name="Details" TextWrapping="Wrap" Foreground="#FFC5B1" Visibility="Collapsed" LineHeight="21" MaxHeight="146" TextTrimming="CharacterEllipsis"/>
+  </Grid>
+  <Button Name="Primary" Grid.Row="4" Height="51" IsDefault="True" FontSize="16" FontWeight="SemiBold" Foreground="#1F1110">
+   <Button.Template><ControlTemplate TargetType="Button">
+    <Border Name="Fill" CornerRadius="12" Background="#FF916B"><StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+     <ContentPresenter VerticalAlignment="Center"/><Path Stroke="#25130D" StrokeThickness="1.8" Data="M0 8 H16 M9 1 L16 8 9 15" Margin="14,2,0,0" VerticalAlignment="Center"/>
+    </StackPanel></Border>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Fill" Property="Background" Value="#FFAA85"/></Trigger>
+     <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Fill" Property="BorderBrush" Value="White"/><Setter TargetName="Fill" Property="BorderThickness" Value="2"/></Trigger>
+     <Trigger Property="IsPressed" Value="True"><Setter TargetName="Fill" Property="Background" Value="#F77B52"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Button.Template>
+  </Button>
+  <Button Name="Secondary" Grid.Row="5" Margin="0,9,0,0" Height="35" HorizontalAlignment="Center" MinWidth="130" Content="Отмена"/>
+ </Grid>
+ <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,10,12,0">
+  <Button Name="Minimize" ToolTip="Свернуть" AutomationProperties.Name="Свернуть" Width="36" Height="32"><Path Stroke="#DCE6F1" Data="M0 6 H12"/></Button>
+  <Button Name="Dismiss" ToolTip="Закрыть" AutomationProperties.Name="Закрыть" Width="36" Height="32"><Path Stroke="#DCE6F1" StrokeThickness="1.3" Data="M0 0 L11 11 M11 0 L0 11"/></Button>
+ </StackPanel>
+</Grid>

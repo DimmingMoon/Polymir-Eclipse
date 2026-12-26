@@ -83,7 +83,7 @@ class Tools {
         if(!ks.containsAlias(alias)){
             KeyGenerator gen=KeyGenerator.getInstance("AES","AndroidKeyStore");
             gen.init(new KeyGenParameterSpec.Builder(alias,KeyProperties.PURPOSE_ENCRYPT|KeyProperties.PURPOSE_DECRYPT)
-                .setBlockModes("GCM").setEncryptionPaddings("NoPadding").build());
+                .setBlockModes(KeyProperties.BLOCK_MODE_GCM).setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE).build());
             gen.generateKey();
         }
         Key key=ks.getKey(alias,null);

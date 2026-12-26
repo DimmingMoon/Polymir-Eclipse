@@ -1,3 +1,4 @@
+if(window.Android)icons.logo="<svg xmlns=\"http://www.w3.org/2000/svg\" class=\"logo\" viewBox=\"0 0 128 128\" fill=\"none\">\n <defs>\n  <linearGradient id=\"sun\" x1=\"25%\" x2=\"95%\" y1=\"100%\" y2=\"10%\"><stop stop-color=\"#ff5200\"/><stop offset=\"1\" stop-color=\"#ff960b\"/></linearGradient>\n  <linearGradient id=\"flare\" x1=\"0%\" x2=\"85%\" y1=\"100%\" y2=\"0%\"><stop stop-color=\"#ff3619\"/><stop offset=\".7\" stop-color=\"#ff6054\"/><stop offset=\"1\" stop-color=\"#fe3e39\"/></linearGradient>\n </defs>\n <path fill=\"url(#sun)\" d=\"M17 37 34 4H86L111 29V59L85 85H42L87 53 53 37Z\"/>\n <path fill=\"url(#flare)\" d=\"M17 65 53 37V77L42 85V107L17 124Z\"/>\n</svg>\r\n"
 const paths={
 logo:'<path fill="currentColor" stroke="none" d="M1 21 9 3h5L6 21zm7 0 8-18h4a5 5 0 0 1 4 7l-2 4H15l-3 7z"/>',
 youtube:'<rect x="1" y="5" width="22" height="14" rx="4" fill="white"/><path d="M10 9v6l5-3z" fill="black" stroke="none"/>',
